@@ -95,24 +95,30 @@ def main(argv=None):
             sys.exit(f"cannot read {a.photo}")
     elif a.terminal_camera:
         photo = take_photo()
-    elif not a.no_camera:
+    elif a.no_camera:
+        photo = cv2.imread(str(SAMPLE))
+    if not a.no_show:
+        # every shown run happens in the page: the countdown and webcam photo, the drawing live, the side by side
         from .web import Page
 
         page = Page()
-        say(f"Opening {page.url} in Chrome. Allow the camera there.")
-        if not a.no_show and sys.platform == "darwin":
+        page.set(photo_given=photo is not None)
+        say(f"Opening {page.url} in Chrome." + ("" if photo is not None else " Allow the camera there."))
+        if sys.platform == "darwin":
             r = subprocess.run(["open", "-a", "Google Chrome", page.url], check=False)
             if r.returncode:
                 subprocess.run(["open", page.url], check=False)
+    elif photo is None:
+        sys.exit("--no-show needs --photo PATH or --no-camera: the webcam photo is taken in the page")
+    if page and photo is None:
         say("Taking your picture in 3… 2… 1… (in the browser window)")
         page.photo.wait()
         if page.photo_bytes:
             photo = cv2.imdecode(np.frombuffer(page.photo_bytes, np.uint8), cv2.IMREAD_COLOR)
             say("Click! Got your photo.")
-    if photo is None and not a.no_camera and not a.photo:
-        say("No photo from the camera (refused or missing). Drawing the sample face instead.")
     if photo is None:
-        photo = cv2.imread(str(SAMPLE))
+        say("FAIL: no photo from the camera")
+        return 1
     cv2.imwrite(str(OUT / "photo.jpg"), photo)
 
     say("Preparing to draw your picture…")
@@ -175,8 +181,6 @@ def main(argv=None):
             page.result = cv2.imencode(".png", pair)[1].tobytes()
         page.set(message=f"Done. Saved {OUT / 'side_by_side.png'}", done=True, **{"pass": ok}, verdict=line)
         time.sleep(1.5)  # let the page fetch the result
-    elif not a.no_show:
-        show(OUT / "side_by_side.png")
     say(line)
     return 0 if ok else 1
 

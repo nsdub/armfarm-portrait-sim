@@ -35,8 +35,12 @@ async function snap() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
   } catch (e) {
-    msg.textContent = 'No camera (' + e.name + '): drawing the sample face instead.';
-    await send(null); return;
+    // never draw anyone but the person in front of the camera: say what blocked it and wait for a retry
+    msg.textContent = 'The camera is blocked (' + e.name + '). Allow the camera for this page (the icon at the right of the address bar), then press Try again.';
+    const b = document.createElement('button'); b.textContent = 'Try again'; b.style.cssText = 'font-size:20px;padding:10px 20px;margin-top:12px';
+    msg.after(b);
+    await new Promise((r) => (b.onclick = r)); b.remove();
+    return snap();
   }
   v.srcObject = stream;
   await new Promise((r) => (v.onloadedmetadata = r));
@@ -62,7 +66,11 @@ async function follow() {
     await sleep(300);
   }
 }
-snap().then(follow);
+(async () => {
+  const s = await (await fetch('/status')).json();
+  if (!s.photo_given) await snap(); // --photo or --no-camera: the photo is already chosen, go straight to drawing
+  await follow();
+})();
 </script></body></html>"""
 
 
@@ -71,7 +79,7 @@ class Page:
         self.photo = threading.Event()
         self.photo_bytes = None
         self.lock = threading.Lock()
-        self.state = {"message": "Waiting for the photo…", "done": False, "pass": None, "verdict": ""}
+        self.state = {"message": "Waiting for the photo…", "done": False, "pass": None, "verdict": "", "photo_given": False}
         self.live = None
         self.result = None
         page = self

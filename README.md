@@ -25,8 +25,9 @@ What happens:
    The terminal prints PASS or FAIL.
 
 **Camera permission (macOS, once):** System Settings > Privacy & Security > Camera: turn on Google Chrome.
-Then allow the camera for `localhost` when Chrome asks. If the camera is refused or missing, the demo says so and
-draws the bundled sample face instead, so it never stops halfway.
+Then allow the camera for `localhost` when Chrome asks. The drawing is always of the photo just taken: if the
+camera is blocked, the page says how to allow it and waits for you to press Try again. Everything happens in that
+one page: the countdown, the live drawing, and your photo beside the finished drawing with PASS or FAIL.
 
 ### Without a camera or a browser (for judges and CI)
 
