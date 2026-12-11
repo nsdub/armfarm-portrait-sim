@@ -11,7 +11,7 @@ import mujoco
 import numpy as np
 
 ASSETS = Path(__file__).resolve().parent / "assets"
-LITE6 = ASSETS / "ufactory_lite6" / "lite6.xml"
+LITE6 = ASSETS / "ufactory_lite6" / "portrait_scene.xml"  # lite6.xml on a lit lab floor
 
 PAPER_CENTER = np.array([0.27, 0.0])  # m, in front of the arm
 PAPER_HALF = (0.075, 0.075)  # a 150 x 150 mm sheet
@@ -26,8 +26,6 @@ HOP_SPEED = 0.12  # m/s between strokes
 def build_model():
     spec = mujoco.MjSpec.from_file(str(LITE6))
     wb = spec.worldbody
-    wb.add_light(pos=[0.3, 0, 1.5], dir=[0, 0, -1], type=mujoco.mjtLightType.mjLIGHT_DIRECTIONAL)
-    wb.add_geom(name="table", type=mujoco.mjtGeom.mjGEOM_PLANE, size=[1, 1, 0.01], rgba=[0.55, 0.45, 0.35, 1])
     wb.add_geom(name="paper", type=mujoco.mjtGeom.mjGEOM_BOX,
                 size=[PAPER_HALF[0], PAPER_HALF[1], PAPER_TOP / 2],
                 pos=[PAPER_CENTER[0], PAPER_CENTER[1], PAPER_TOP / 2], rgba=[1, 1, 1, 1])
@@ -120,8 +118,9 @@ class Cell:
 
 
 def paper_point(u, v):
-    """Picture mm (u right, v up, origin at the centre) to world metres: the picture faces someone at -x."""
-    return np.array([PAPER_CENTER[0] + v / 1000.0, PAPER_CENTER[1] - u / 1000.0])
+    """Picture mm (u right, v up, origin at the centre) to world metres: the picture is upright for someone at +x
+    facing the arm across the paper, so the arm draws toward its audience (and the camera)."""
+    return np.array([PAPER_CENTER[0] - v / 1000.0, PAPER_CENTER[1] + u / 1000.0])
 
 
 def densify(stroke, step_mm=1.5):
@@ -149,8 +148,8 @@ def draw(cell, strokes, on_frame=None, frame_every_s=0.1, progress=None):
         p = cell.tip_pos()
         touching = p[2] <= PAPER_TOP + INK_CONTACT
         if touching:
-            u = -(p[1] - PAPER_CENTER[1]) * 1000
-            v = (p[0] - PAPER_CENTER[0]) * 1000
+            u = (p[1] - PAPER_CENTER[1]) * 1000
+            v = -(p[0] - PAPER_CENTER[0]) * 1000
             if not cur or np.hypot(cur[-1][0] - u, cur[-1][1] - v) > 0.3:
                 cur.append((u, v))
         elif cur:

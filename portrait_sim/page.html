@@ -1,0 +1,149 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Portrait · mission control</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* the look of the armfarm mission-control panel: deep night ground, cyan instrument light, gold for the
+   moment that matters, red only for a failure. Saira Condensed for words, JetBrains Mono for numbers */
+@font-face{font-family:'Saira Condensed';font-weight:500;src:url(/fonts/saira-condensed-500-latin.woff2) format('woff2')}
+@font-face{font-family:'Saira Condensed';font-weight:600;src:url(/fonts/saira-condensed-600-latin.woff2) format('woff2')}
+@font-face{font-family:'Saira Condensed';font-weight:700;src:url(/fonts/saira-condensed-700-latin.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400 700;src:url(/fonts/jetbrains-mono-latin.woff2) format('woff2')}
+:root{--bg:#03070c;--ink:#E6F6FA;--cy:#8AF3FF;--cyd:#3E7C88;--gold:#FFC861;--red:#FF4433;--ok:#7CFFB2;--line:rgba(138,243,255,.22)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Saira Condensed','Arial Narrow',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;
+background-image:linear-gradient(rgba(138,243,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(138,243,255,.035) 1px,transparent 1px);background-size:32px 32px}
+.mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.cap{text-transform:uppercase;letter-spacing:.16em}
+header{display:flex;align-items:center;gap:18px;padding:14px max(3vw,16px);border-bottom:1px solid var(--line)}
+.mark{width:34px;height:34px;border:1.5px solid var(--cy);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 14px rgba(138,243,255,.35)}
+.mark i{width:10px;height:10px;border-radius:50%;background:var(--cy)}
+.title{font-weight:700;font-size:22px;letter-spacing:.14em}
+.sub{font-size:12px;color:var(--cy);border:1px solid var(--cy);padding:1px 7px;letter-spacing:.18em}
+.grow{flex:1}
+.phase{text-align:right;font-size:13px;color:var(--cy)}
+.phase b{display:block;font-size:22px;color:var(--ink);letter-spacing:.12em}
+.clock{font-size:13px;color:#8FB0BC}
+main{padding:18px max(3vw,16px) 28px;display:grid;gap:16px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.step{border:1px solid var(--line);padding:8px 12px;font-size:14px;color:#6E8C96;letter-spacing:.14em}
+.step span{font-family:'JetBrains Mono',monospace;font-size:11px;margin-right:8px}
+.step.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 18px rgba(255,200,97,.18);text-shadow:0 0 12px rgba(255,200,97,.5)}
+.step.done{border-color:var(--cyd);color:var(--cy)}
+.msg{font-size:clamp(22px,2.6vw,34px);font-weight:600;letter-spacing:.06em;min-height:1.3em;text-shadow:0 0 14px rgba(138,243,255,.35)}
+.frame{position:relative;border:1px solid var(--line);background:#000;justify-self:center;width:min(100%,1180px)}
+.frame::before,.frame::after{content:'';position:absolute;width:18px;height:18px;border:2px solid var(--cy);pointer-events:none;z-index:2}
+.frame::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.frame::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.frame video,.frame img{display:block;width:100%;height:auto}
+.tag{position:absolute;top:8px;left:10px;z-index:2;font-size:11px;color:var(--cy);background:rgba(3,7,12,.75);padding:2px 6px;letter-spacing:.12em}
+.tag.r{left:auto;right:10px}
+.rec{color:var(--red)}
+#count{position:absolute;inset:0;display:grid;place-items:center;z-index:3;pointer-events:none}
+.ring{width:min(40vw,300px);aspect-ratio:1;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;
+box-shadow:0 0 40px rgba(255,200,97,.35),inset 0 0 40px rgba(255,200,97,.15);background:rgba(3,7,12,.35)}
+.ring b{font-size:min(22vw,180px);font-weight:700;color:var(--gold);text-shadow:0 0 30px rgba(255,200,97,.7);line-height:1}
+.bar{height:6px;background:rgba(138,243,255,.12);border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:var(--cy);box-shadow:0 0 12px var(--cy);transition:width .3s}
+#verdict{border:1px solid var(--line);padding:14px 18px;display:none;gap:6px}
+#verdict .big{font-size:clamp(40px,6vw,72px);font-weight:700;letter-spacing:.2em;line-height:1}
+#verdict.pass{border-color:var(--ok);box-shadow:0 0 30px rgba(124,255,178,.15)}#verdict.pass .big{color:var(--ok);text-shadow:0 0 24px rgba(124,255,178,.6)}
+#verdict.fail{border-color:var(--red)}#verdict.fail .big{color:var(--red);text-shadow:0 0 24px rgba(255,68,51,.6)}
+#verdict .mono{font-size:12px;color:#6E8C96}
+#verdict .plain{font-size:clamp(18px,2vw,24px);letter-spacing:.04em}
+#verdict .big{font-size:clamp(34px,5vw,60px)!important;letter-spacing:.14em!important}
+button.try{font:600 18px 'Saira Condensed',sans-serif;letter-spacing:.16em;color:var(--gold);background:none;border:1.5px solid var(--gold);padding:10px 22px;cursor:pointer;justify-self:start}
+@media(max-width:700px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.phase b{font-size:18px}}
+</style></head><body>
+<header>
+  <div class="mark"><i></i></div>
+  <div><div class="title cap">Portrait</div><div class="clock mono" id="clock">T+00:00.0</div></div>
+  <span class="sub cap">MuJoCo simulator</span>
+  <div class="grow"></div>
+  <div class="phase cap">Status<b id="phase">Standby</b></div>
+</header>
+<main>
+  <div class="steps cap">
+    <div class="step" id="s0"><span>01</span>Photo</div>
+    <div class="step" id="s1"><span>02</span>Preparing</div>
+    <div class="step" id="s2"><span>03</span>Drawing</div>
+    <div class="step" id="s3"><span>04</span>Result</div>
+  </div>
+  <div class="msg" id="msg">Allow the camera when Chrome asks.</div>
+  <div class="frame" id="camstage"><span class="tag mono"><span class="rec">●</span> WEBCAM</span><video id="v" autoplay playsinline muted></video><div id="count"></div></div>
+  <div class="frame" id="livestage" style="display:none"><span class="tag mono" id="ltag">LITE6 · MUJOCO</span><span class="tag r mono" id="rtag"><span class="rec">●</span> LIVE</span><img id="live" alt="the simulated arm drawing your portrait"></div>
+  <div class="bar" id="bar" style="display:none"><i id="bari"></i></div>
+  <div id="verdict"><div class="big cap" id="vbig"></div><div id="vplain" class="plain"></div><div class="mono" id="vline"></div></div>
+</main>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const msg = $('msg'), count = $('count'), v = $('v'), live = $('live');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const t0 = performance.now();
+let ticking = true;
+(function tick() { if (!ticking) return; const s = (performance.now() - t0) / 1000; $('clock').textContent = 'T+' + String(Math.floor(s / 60)).padStart(2, '0') + ':' + (s % 60).toFixed(1).padStart(4, '0'); requestAnimationFrame(tick); })();
+function stage(n, label) {
+  for (let i = 0; i < 4; i++) $('s' + i).className = 'step' + (i < n ? ' done' : i === n ? ' on' : '');
+  $('phase').textContent = label;
+}
+async function send(blob) {
+  await fetch('/photo', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob || new Blob([]) });
+}
+async function snap() {
+  stage(0, 'Photo');
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
+  } catch (e) {
+    // never draw anyone but the person in front of the camera: say what blocked it and wait for a retry
+    msg.textContent = 'Camera blocked (' + e.name + '). Allow it from the icon at the right of the address bar, then try again.';
+    $('phase').textContent = 'Camera blocked';
+    const b = document.createElement('button'); b.className = 'try cap'; b.textContent = 'Try again';
+    msg.after(b);
+    await new Promise((r) => (b.onclick = r)); b.remove();
+    return snap();
+  }
+  v.srcObject = stream;
+  await new Promise((r) => (v.onloadedmetadata = r));
+  await sleep(600);
+  for (const n of [3, 2, 1]) { msg.textContent = 'Taking your picture in ' + n + '…'; count.innerHTML = '<div class="ring"><b>' + n + '</b></div>'; await sleep(1000); }
+  count.innerHTML = '';
+  const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+  c.getContext('2d').drawImage(v, 0, 0);
+  stream.getTracks().forEach((t) => t.stop());
+  msg.textContent = 'Click! Got your photo.';
+  const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92));
+  await send(blob);
+}
+async function follow() {
+  $('camstage').style.display = 'none';
+  $('livestage').style.display = '';
+  for (;;) {
+    const s = await (await fetch('/status')).json();
+    msg.textContent = s.done ? 'Your portrait, drawn by the simulated arm' : s.message;
+    const m = /stroke (\d+) of (\d+)/.exec(s.message || '');
+    if (s.done) stage(4, 'Done');
+    else if (m) { stage(2, 'Drawing'); $('bar').style.display = ''; $('bari').style.width = (100 * m[1] / m[2]) + '%'; }
+    else stage(1, 'Preparing');
+    live.src = (s.done ? '/result.png?' : '/live.jpg?') + Date.now();
+    if (s.done) {
+      ticking = false;
+      for (let i = 0; i < 4; i++) $('s' + i).className = 'step done';
+      $('ltag').hidden = true; $('rtag').hidden = true; // the result image carries its own labels
+      $('bari').style.width = '100%';
+      const vd = $('verdict'); vd.style.display = 'grid'; vd.className = s.pass ? 'pass' : 'fail';
+      // plain words first; the exact PASS/FAIL line the check script reads sits under it, small
+      $('vbig').textContent = s.pass ? 'Portrait complete' : 'Drawing off course';
+      $('vplain').textContent = s.plain || '';
+      $('vline').textContent = s.verdict;
+      return;
+    }
+    await sleep(100);
+  }
+}
+(async () => {
+  const s = await (await fetch('/status')).json();
+  if (!s.photo_given) await snap(); // --photo or --no-camera: the photo is already chosen, go straight to drawing
+  await follow();
+})();
+}
+</script></body></html>

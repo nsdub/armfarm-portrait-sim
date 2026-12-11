@@ -131,25 +131,23 @@ def main(argv=None):
     say(f"{len(strokes)} strokes planned ({'face found' if found else 'no face found: drawing the centre'}).")
 
     cell = sim.Cell()
-    writer, renderer = None, None
-    if not a.no_video:
-        renderer = __import__("mujoco").Renderer(cell.m, 480, 640)
-        writer = cv2.VideoWriter(str(OUT / "drawing.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 10, (640 + 480, 480))
+    writer, look = None, None
+    if not a.no_video or page:
+        from .look import Look, W, H
 
-    if page and renderer is None:
-        renderer = __import__("mujoco").Renderer(cell.m, 480, 640)
+        look = Look(cell)
+    if not a.no_video:
+        writer = cv2.VideoWriter(str(OUT / "drawing.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 10, (W, H))
 
     def frame(ink):
-        renderer.update_scene(cell.d, camera="overview")
-        view = cv2.cvtColor(renderer.render(), cv2.COLOR_RGB2BGR)
-        img = np.hstack([view, ink_image(ink, 480)])
+        img = look.frame(ink)
         if writer:
             writer.write(img)
         if page:  # the page shows it live, so keep to real time
             lag = cell.d.time - (time.time() - t0)
             if lag > 0:
                 time.sleep(lag)
-            ok_, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            ok_, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 88])
             with page.lock:
                 page.live = buf.tobytes()
 
@@ -179,7 +177,10 @@ def main(argv=None):
     if page:
         with page.lock:
             page.result = cv2.imencode(".png", pair)[1].tobytes()
-        page.set(message=f"Done. Saved {OUT / 'side_by_side.png'}", done=True, **{"pass": ok}, verdict=line)
+        plain = (f"The pen stayed within {stats['worst_xy_mm']:.1f} mm of every planned line ({stats['xy_tol_mm']:g} mm "
+                 f"allowed) across {len(strokes)} strokes." if ok else
+                 f"The pen strayed {stats['worst_xy_mm']:.1f} mm from a planned line ({stats['xy_tol_mm']:g} mm allowed).")
+        page.set(message=f"Done. Saved {OUT / 'side_by_side.png'}", done=True, **{"pass": ok}, verdict=line, plain=plain)
         time.sleep(1.5)  # let the page fetch the result
     say(line)
     return 0 if ok else 1
