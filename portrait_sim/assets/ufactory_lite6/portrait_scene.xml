@@ -4,24 +4,26 @@
   <include file="lite6.xml"/>
 
   <visual>
-    <headlight diffuse="0.35 0.35 0.38" ambient="0.18 0.2 0.24" specular="0.1 0.1 0.1"/>
-    <rgba haze="0.02 0.05 0.09 1"/>
+    <headlight diffuse="0.25 0.22 0.3" ambient="0.12 0.08 0.16" specular="0.3 0.3 0.3"/>
+    <rgba haze="0.12 0.02 0.14 1" fog="0.05 0.0 0.08 1"/>
+
     <quality shadowsize="4096" offsamples="8"/>
     <global offwidth="1280" offheight="720" fovy="40"/>
-    <map znear="0.01"/>
+    <map znear="0.01" fogstart="1.2" fogend="4"/>
   </visual>
 
   <asset>
-    <texture type="skybox" builtin="gradient" rgb1="0.05 0.12 0.2" rgb2="0.004 0.012 0.025" width="512" height="3072"/>
-    <texture type="2d" name="labfloor" builtin="checker" mark="edge" rgb1="0.06 0.09 0.12" rgb2="0.05 0.075 0.1"
-      markrgb="0.25 0.6 0.68" width="512" height="512"/>
-    <material name="labfloor" texture="labfloor" texuniform="true" texrepeat="12 12" reflectance="0.1"/>
+    <texture type="skybox" builtin="gradient" rgb1="0.16 0.02 0.2" rgb2="0.0 0.0 0.02" width="512" height="3072"/>
+    <texture type="2d" name="labfloor" builtin="checker" mark="edge" rgb1="0.02 0.02 0.04" rgb2="0.03 0.02 0.05"
+      markrgb="1 0.0 0.45" width="512" height="512"/>
+    <material name="labfloor" texture="labfloor" texuniform="true" texrepeat="14 14" reflectance="0.35"/>
+    <material name="neonpen" rgba="0.99 0.93 0.04 1" emission="0.8" specular="0.5"/>
   </asset>
 
   <worldbody>
-    <light name="key" pos="0.9 -0.7 1.4" dir="-0.55 0.45 -0.7" diffuse="0.75 0.75 0.72" specular="0.3 0.3 0.3"
+    <light name="key" pos="0.9 -0.7 1.4" dir="-0.55 0.45 -0.7" diffuse="0.3 0.95 1.0" specular="0.6 0.9 1"
       castshadow="true" cutoff="45" exponent="8"/>
-    <light name="fill" pos="-0.4 0.8 1.2" dir="0.35 -0.6 -0.7" diffuse="0.3 0.38 0.45" castshadow="false"/>
+    <light name="fill" pos="-0.4 0.8 1.2" dir="0.35 -0.6 -0.7" diffuse="1.0 0.1 0.55" specular="1 0.2 0.6" castshadow="false"/>
     <geom name="floor" size="0 0 0.05" type="plane" material="labfloor"/>
   </worldbody>
 </mujoco>

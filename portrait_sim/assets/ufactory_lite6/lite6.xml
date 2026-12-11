@@ -28,8 +28,8 @@
   </default>
 
   <asset>
-    <material name="white" rgba="1 1 1 1"/>
-    <material name="silver" rgba=".753 .753 .753 1"/>
+    <material name="white" rgba=".16 .17 .2 1" specular="0.9" shininess="0.9" reflectance="0.2"/>
+    <material name="silver" rgba=".99 .93 .04 1" emission="0.4" specular="0.8"/>
 
     <mesh file="visual/link_base.stl"/>
     <mesh file="visual/link1.stl"/>

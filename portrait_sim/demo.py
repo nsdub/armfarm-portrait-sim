@@ -26,6 +26,7 @@ OUT = ROOT / "out"
 SAMPLE = Path(__file__).resolve().parent / "assets" / "sample-face.jpg"
 WIDTH_MM = 120
 MAX_POINTS = 350
+PLAYBACK = 5  # the page shows the simulation this many times faster than real time
 
 
 def say(text):
@@ -144,7 +145,7 @@ def main(argv=None):
         if writer:
             writer.write(img)
         if page:  # the page shows it live, so keep to real time
-            lag = cell.d.time - (time.time() - t0)
+            lag = cell.d.time / PLAYBACK - (time.time() - t0)
             if lag > 0:
                 time.sleep(lag)
             ok_, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 88])

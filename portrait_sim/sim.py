@@ -34,7 +34,7 @@ def build_model():
     site = spec.site("attachment_site")
     # the marker: a holder and a pen pointing out of the flange along its z axis
     flange.add_geom(name="pen", type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[0.007, PEN_LEN / 2],
-                    pos=list(np.array(site.pos) + [0, 0, PEN_LEN / 2]), rgba=[0.1, 0.2, 0.8, 1],
+                    pos=list(np.array(site.pos) + [0, 0, PEN_LEN / 2]), material="neonpen",
                     contype=0, conaffinity=0)
     flange.add_site(name="pen_tip", pos=list(np.array(site.pos) + [0, 0, PEN_LEN]), size=[0.002, 0, 0])
     for b in spec.bodies:  # the real xArm controllers compensate gravity; so do these servos
