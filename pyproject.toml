@@ -1,0 +1,12 @@
+[project]
+name = "armfarm-portrait-sim"
+version = "0.1.0"
+description = "A simulated robot arm draws your portrait in MuJoCo, as a Viam module"
+license = "Apache-2.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mujoco>=3.2",
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9,<5",
+    "viam-sdk>=0.86.0",
+]

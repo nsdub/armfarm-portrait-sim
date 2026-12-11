@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# One command: ./run  (see ./run --help)
+set -euo pipefail
+cd "$(dirname "$0")"
+command -v uv >/dev/null || { echo "Install uv first: curl -LsSf https://astral.sh/uv/install.sh | sh" >&2; exit 1; }
+[ -n "${MUJOCO_GL:-}" ] || { [ "$(uname -s)" = Darwin ] && export MUJOCO_GL=cgl || export MUJOCO_GL=egl; }
+exec uv run --quiet python -m portrait_sim.demo "$@"
