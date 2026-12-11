@@ -1,0 +1,14 @@
+{
+  "module_id": "nsdub:portrait-sim",
+  "visibility": "public",
+  "url": "https://github.com/nsdub/armfarm-portrait-sim",
+  "description": "A simulated UFactory arm draws a portrait from a photo in MuJoCo, and checks it drew what it planned",
+  "models": [
+    {
+      "api": "rdk:service:generic",
+      "model": "nsdub:portrait-sim:artist",
+      "short_description": "DoCommand draw: plan strokes from a photo, draw them with a MuJoCo Lite6, PASS or FAIL"
+    }
+  ],
+  "entrypoint": "module.sh"
+}

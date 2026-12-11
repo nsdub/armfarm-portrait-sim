@@ -1,0 +1,9 @@
+{
+  "network": { "bind_address": "localhost:8097" },
+  "modules": [
+    { "type": "local", "name": "portrait-sim", "executable_path": "../module.sh" }
+  ],
+  "services": [
+    { "name": "artist", "api": "rdk:service:generic", "model": "nsdub:portrait-sim:artist", "attributes": {} }
+  ]
+}
