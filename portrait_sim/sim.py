@@ -60,28 +60,44 @@ class Cell:
 
     # ---- inverse kinematics on a scratch copy (the arm itself only ever gets ctrl targets) ----
     def ik(self, target, q0):
-        """Joint angles that put the pen tip at target with the pen pointing straight down."""
+        """Joint angles that put the pen tip at target with the pen pointing straight down: from q0 first, then
+        from home if that does not converge."""
+        best = None
+        for seed in (q0, self.m.key("home").qpos[:6]):
+            q, err = self._ik(target, seed)
+            if best is None or err < best[1]:
+                best = (q, err)
+            if err < 1e-4:
+                break
+        return best[0]
+
+    def _ik(self, target, q0):
         d = mujoco.MjData(self.m)
         d.qpos[:6] = q0
         jp, jr = np.zeros((3, self.m.nv)), np.zeros((3, self.m.nv))
-        for _ in range(60):
+        err = np.inf
+        for _ in range(200):
             mujoco.mj_kinematics(self.m, d)
             mujoco.mj_comPos(self.m, d)
             p = d.site_xpos[self.tip]
             R = d.site_xmat[self.tip].reshape(3, 3)
             e_p = target - p
             e_r = np.cross(R[:, 2], np.array([0, 0, -1.0]))  # pen axis (site z) toward -z
+            err = np.linalg.norm(e_p) + 0.01 * np.linalg.norm(e_r)
             if np.linalg.norm(e_p) < 1e-5 and np.linalg.norm(e_r) < 1e-4:
                 break
             mujoco.mj_jacSite(self.m, d, jp, jr, self.tip)
             J = np.vstack([jp[:, :6], jr[:, :6]])
             e = np.concatenate([e_p, e_r])
-            dq = J.T @ np.linalg.solve(J @ J.T + 1e-6 * np.eye(6), e)
+            dq = J.T @ np.linalg.solve(J @ J.T + 1e-4 * np.eye(6), e)
+            n = np.linalg.norm(dq)
+            if n > 0.2:
+                dq *= 0.2 / n
             d.qpos[:6] += dq
             for i in range(6):
                 lo, hi = self.m.jnt_range[i]
                 d.qpos[i] = np.clip(d.qpos[i], lo, hi)
-        return d.qpos[:6].copy()
+        return d.qpos[:6].copy(), err
 
     def tip_pos(self):
         return self.d.site_xpos[self.tip].copy()
@@ -149,7 +165,7 @@ def draw(cell, strokes, on_frame=None, frame_every_s=0.1, progress=None):
         target = np.array([xy[0], xy[1], z])
         dist = np.linalg.norm(target - cell.tip_pos())
         q = cell.ik(target, q)
-        cell.step_to(q, max(dist / speed, 0.01), tick)
+        cell.step_to(q, min(max(dist / speed, 0.01), 3.0), tick)
 
     for i, s in enumerate(strokes):
         if progress:
@@ -160,7 +176,7 @@ def draw(cell, strokes, on_frame=None, frame_every_s=0.1, progress=None):
         go(start, down_z, SPEED / 2)
         for uv in pts:
             go(paper_point(*uv), down_z, SPEED)
-            cell.settle(0.05, tick)  # the servos catch up before the tip is measured
+            cell.settle(0.03, tick)  # the servos catch up before the tip is measured
             samples.append((np.asarray(uv), cell.tip_pos()))
         go(paper_point(*pts[-1]), PAPER_TOP + LIFT, SPEED)
     cell.settle(0.1, tick)

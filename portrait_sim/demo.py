@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 SAMPLE = Path(__file__).resolve().parent / "assets" / "sample-face.jpg"
 WIDTH_MM = 120
-MAX_POINTS = 500
+MAX_POINTS = 350
 
 
 def say(text):

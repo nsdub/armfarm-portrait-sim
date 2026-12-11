@@ -1,0 +1,8 @@
+armfarm-portrait-sim
+Copyright 2026 Nathaniel Sokoll-Ward. Licensed under the Apache License, Version 2.0 (LICENSE).
+
+Third-party material:
+
+- portrait_sim/assets/ufactory_lite6/: the UFactory Lite6 MuJoCo model from MuJoCo Menagerie
+  (https://github.com/google-deepmind/mujoco_menagerie), BSD 3-Clause, see
+  portrait_sim/assets/ufactory_lite6/LICENSE; copied as bundled by viam-labs/viam-mujoco-sim (Apache-2.0).
